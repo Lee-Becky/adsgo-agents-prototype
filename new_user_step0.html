@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Growth Plan Proposal</title>
+    <style>
+        :root {
+            --primary: #7C3AED; /* Brand Purple */
+            --primary-dark: #6D28D9;
+            --primary-gradient: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+            --text-white: #FFFFFF;
+            --text-dark: #111827;
+            --text-gray: #6B7280;
+            --bg-surface: #FFFFFF;
+            --bg-subtle: #F9FAFB;
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --phone-width: 375px;
+            --phone-height: 812px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; }
+
+        body {
+            background-color: #E5E7EB;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; overflow: hidden;
+        }
+
+        /* --- Device Frame --- */
+        .mobile-device {
+            width: var(--phone-width); height: var(--phone-height);
+            background: #D1D5DB;
+            border-radius: 40px;
+            box-shadow: 0 0 0 12px #1F2937, 0 20px 50px -10px rgba(0,0,0,0.5);
+            position: relative; overflow: hidden; z-index: 1;
+        }
+        .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 30px; background: #1F2937; border-radius: 0 0 16px 16px; z-index: 100; }
+        .status-bar { position: absolute; top: 0; left: 0; width: 100%; height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font-size: 14px; font-weight: 600; color: #fff; z-index: 50; padding-top: 10px; }
+        .home-indicator { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: #111; border-radius: 100px; z-index: 200; }
+
+        /* --- Background & Overlay --- */
+        .bg-layer {
+            width: 100%; height: 100%; background: rgba(0,0,0,0.5);
+            position: absolute; top: 0; left: 0; z-index: 10;
+            backdrop-filter: blur(2px);
+        }
+
+        /* --- Drawer Container --- */
+        .drawer {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            background: #F9FAFB; border-radius: 24px 24px 0 0;
+            max-height: 95%;
+            display: flex; flex-direction: column;
+            box-shadow: 0 -4px 30px rgba(0,0,0,0.15);
+            z-index: 20;
+            overflow: hidden;
+            animation: slideUp 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        /* --- 1. Purple Header Section --- */
+        .drawer-header {
+            background: var(--primary-gradient);
+            padding: 32px 20px 24px;
+            color: white;
+        }
+        
+        .header-title {
+            font-size: 20px; font-weight: 700; line-height: 1.3; margin-bottom: 8px;
+            display: flex; align-items: flex-start; gap: 8px;
+        }
+        .header-icon { font-size: 20px; margin-top: 2px; } /* Target emoji */
+
+        .header-desc {
+            font-size: 13px; opacity: 0.9; line-height: 1.5; margin-bottom: 20px;
+        }
+
+        /* Stats Cards Row */
+        .stats-row {
+            display: flex; gap: 8px;
+        }
+        .stat-card {
+            flex: 1;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 12px 8px;
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        .stat-icon-box {
+            width: 24px; height: 24px; margin-bottom: 2px;
+            display: flex; align-items: center;
+        }
+        .stat-icon-box svg { width: 20px; height: 20px; color: #fff; }
+        
+        .stat-value { font-size: 12px; font-weight: 700; color: #fff; }
+        .stat-label { font-size: 10px; color: rgba(255,255,255,0.8); line-height: 1.2; }
+
+        /* --- 2. White Body Section --- */
+        .drawer-body {
+            background: #FFFFFF;
+            border-radius: 20px 20px 0 0;
+            margin-top: -10px; /* Overlap effect */
+            padding: 24px 20px 100px; /* Bottom padding for footer */
+            position: relative;
+        }
+
+        .section-header {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+        }
+        .section-title { font-size: 18px; font-weight: 700; color: var(--text-dark); }
+        .badge {
+            background: #ECFDF5; color: #059669; font-size: 11px; font-weight: 700;
+            padding: 4px 8px; border-radius: 6px; letter-spacing: 0.5px;
+        }
+
+        /* Plan Details Card */
+        .plan-card {
+            background: var(--bg-subtle);
+            border: 1px solid #F3F4F6;
+            border-radius: 16px;
+            padding: 0 20px;
+        }
+
+        .plan-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 18px 0;
+            border-bottom: 1px solid #E5E7EB;
+        }
+        .plan-row:last-child { border-bottom: none; }
+
+        .row-label { font-size: 14px; font-weight: 600; color: var(--text-gray); }
+        
+        .row-value { text-align: right; }
+        .value-primary { font-size: 15px; font-weight: 700; color: var(--text-dark); display: block; margin-bottom: 2px; }
+        .value-sub { font-size: 12px; color: var(--text-gray); display: block; }
+
+        /* --- Sticky Footer --- */
+        .drawer-footer {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            background: #FFFFFF;
+            border-top: 1px solid #F3F4F6;
+            padding: 16px 20px 34px;
+            display: flex; gap: 12px;
+        }
+
+        .btn {
+            height: 48px; border-radius: 10px; font-size: 16px; font-weight: 600;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: transform 0.1s;
+        }
+        .btn:active { transform: scale(0.98); }
+
+        .btn-primary {
+            flex: 1.5; /* Takes up more space */
+            background: var(--primary); color: white; border: none;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+        }
+        .btn-secondary {
+            flex: 1;
+            background: #fff; color: var(--text-gray); border: 1px solid #E5E7EB;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="mobile-device">
+        <div class="notch"></div>
+        <div class="status-bar">
+            <span>9:41</span>
+            <span>📶 🔋</span>
+        </div>
+
+        <div class="bg-layer"></div>
+
+        <div class="drawer">
+            
+            <!-- 1. Purple Header with Trust Stats -->
+            <div class="drawer-header">
+                <div class="header-title">
+                    <span class="header-icon">🎯</span>
+                    I see! A quick and easy ad launch plan may suit you best.
+                </div>
+                <div class="header-desc">
+                    Don't worry, we've guided over 200+ brands to their first sale.
+                </div>
+
+                <div class="stats-row">
+                    <!-- Card 1 -->
+                    <div class="stat-card">
+                        <div class="stat-icon-box">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                            </svg>
+                        </div>
+                        <div class="stat-value">Deep Expertise</div>
+                        <div class="stat-label" id="industryLabel">Online Shopping</div>
+                    </div>
+                    <!-- Card 2 -->
+                    <div class="stat-card">
+                        <div class="stat-icon-box">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                        </div>
+                        <div class="stat-value">200+ Success</div>
+                        <div class="stat-label">Proven Track Record</div>
+                    </div>
+                    <!-- Card 3 -->
+                    <div class="stat-card">
+                        <div class="stat-icon-box">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                            </svg>
+                        </div>
+                        <div class="stat-value">ROAS 3.2x</div>
+                        <div class="stat-label">Earn $3.2 per $1</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. White Plan Body -->
+            <div class="drawer-body">
+                <div class="section-header">
+                    <div class="section-title">Let's start with a low-risk plan</div>
+                    <div class="badge">Recommended</div>
+                </div>
+
+                <div class="plan-card">
+                    <!-- Budget -->
+                    <div class="plan-row">
+                        <div class="row-label">Total Budget(For 7days)</div>
+                        <div class="row-value">
+                            <span class="value-primary">$50</span>
+                            <span class="value-sub">Stop anytime</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Expected Result -->
+                    <div class="plan-row">
+                        <div class="row-label">Expected Result</div>
+                        <div class="row-value">
+                            <span class="value-primary" id="metric1Value">15-25 Visitors</span>
+                            <span class="value-sub" id="metric2Value">2-4 Potential Orders</span>
+                        </div>
+                    </div>
+
+                    <!-- Effort -->
+                    <div class="plan-row">
+                        <div class="row-label">Effort</div>
+                        <div class="row-value">
+                            <span class="value-primary">3 mins Setup</span>
+                            <span class="value-sub">Then AI Auto-pilot</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Buttons -->
+            <div class="drawer-footer">
+                <button class="btn btn-secondary">Learn more</button>
+                <button class="btn btn-primary" onclick="window.location.href='new_user_step1.html'">Looks great, continue &rarr;</button>
+            </div>
+
+        </div>
+
+        <div class="home-indicator"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const industry = params.get('industry');
+
+            if (!industry) return; // Keep defaults if no param
+
+            // Update Industry Label
+            const industryLabel = document.getElementById('industryLabel');
+            if (industryLabel) industryLabel.innerText = industry;
+
+            // Metrics Mapping
+            // - Online shopping： 15-25 Checkout | 2-4 Potential Orders
+            // - local store：3000-5000 Page View | 12-20 Calls 
+            // - solution：3000-5000 Page View | 8-15 Signups/Leads
+            // - App：250-400 Clicks | 30-60 Installs
+            
+            const metricMap = {
+                'Online Shopping': { m1: '15-25 Checkout', m2: '2-4 Potential Orders' },
+                'Local Store & Services': { m1: '3000-5000 Page View', m2: '12-20 Calls' },
+                'Solutions & Online Services': { m1: '3000-5000 Page View', m2: '8-15 Signups/Leads' },
+                'App': { m1: '250-400 Clicks', m2: '30-60 Installs' }
+            };
+
+            const data = metricMap[industry];
+            if (data) {
+                const m1 = document.getElementById('metric1Value');
+                const m2 = document.getElementById('metric2Value');
+                if (m1) m1.innerText = data.m1;
+                if (m2) m2.innerText = data.m2;
+            }
+        });
+    </script>
+
+</body>
+</html>

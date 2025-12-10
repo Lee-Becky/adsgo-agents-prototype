@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campaign Setup Final v6 Optimized</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #7C3AED;
+            --text-dark: #111827;
+            --text-gray: #6B7280;
+            --bg: #F3F4F6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; }
+
+        body {
+            background-color: #E5E7EB;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh;
+        }
+
+        .mobile-device {
+            width: 375px; height: 812px;
+            background: #F9FAFB;
+            border-radius: 40px;
+            box-shadow: 0 0 0 12px #1F2937, 0 20px 50px -10px rgba(0,0,0,0.5);
+            position: relative; overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+        
+        /* Header */
+        .status-bar { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font-size: 14px; font-weight: 600; background: white; z-index: 100; }
+        .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 30px; background: #1F2937; border-radius: 0 0 16px 16px; z-index: 101; }
+        .top-bar { height: 50px; display: flex; align-items: center; justify-content: center; background: white; flex-shrink: 0; position: relative;}
+        .page-title { font-size: 17px; font-weight: 700; color: var(--text-dark); }
+
+        /* Progress Bar */
+        .progress-wrapper {
+            background: white; padding: 0 0 15px; display: flex; justify-content: center;
+            border-bottom: 1px solid #F3F4F6;
+        }
+        .progress-track { display: flex; align-items: center; gap: 4px; }
+        .p-node { width: 8px; height: 8px; border-radius: 50%; background: #E5E7EB; transition: all 0.3s; }
+        .p-line { width: 24px; height: 2px; background: #E5E7EB; border-radius: 1px; }
+        .p-node.active { background: var(--primary); box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2); transform: scale(1.2); }
+        .p-line.active { background: var(--primary); }
+
+        .content {
+            flex: 1; overflow-y: auto; 
+            padding: 16px 0; 
+            display: flex; flex-direction: column; gap: 12px; 
+        }
+        .content::-webkit-scrollbar { display: none; }
+        
+        /* Common wrapper for padded content */
+        .padded-wrap { padding: 0 20px; }
+
+        .section-header { font-size: 20px; font-weight: 800; color: var(--text-dark); margin-bottom: 10px; line-height: 1.2; }
+
+        /* --- 1. INPUT SECTION --- */
+        .url-container { position: relative; z-index: 50; }
+        .url-tab {
+            background: white; display: inline-block; padding: 6px 16px;
+            font-size: 11px; font-weight: 800; color: var(--text-dark);
+            border-radius: 12px 12px 12px 0; margin-bottom: -10px; position: relative; z-index: 2;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.02);
+        }
+        .input-card {
+            background: white; border-radius: 0 16px 16px 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            padding: 4px;
+            display: flex; flex-direction: column;
+        }
+        .input-area {
+            display: flex; align-items: center; padding: 16px;
+            border-bottom: 1px solid #F3F4F6; cursor: text;
+        }
+        .hidden-protocol { font-size: 13px; color: #9CA3AF; margin-right: 2px; display: none; font-weight: 500; }
+        .hidden-protocol.show { display: inline; }
+        
+        /* Font size maintained small (13px) */
+        .main-input {
+            flex: 1; border: none; outline: none; 
+            font-size: 13px; 
+            color: var(--text-dark); font-weight: 500; width: 100%;
+        }
+        .main-input::placeholder { color: #D1D5DB; transition: opacity 0.2s; }
+        
+        /* Button Area */
+        .btn-area { padding: 10px 12px; display: flex; justify-content: flex-end; }
+        .btn-deep-research {
+            background: var(--primary); color: white; border: none; 
+            padding: 10px 20px; border-radius: 24px; font-size: 14px; font-weight: 700;
+            cursor: pointer; display: flex; align-items: center; gap: 6px;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.2);
+        }
+        .btn-breathing { animation: breathe 2.5s infinite ease-in-out; }
+        @keyframes breathe {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.7); }
+            50% { transform: scale(1.05); box-shadow: 0 4px 15px rgba(124, 58, 237, 0.5); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(124, 58, 237, 0); }
+        }
+
+        /* Dropdown */
+        .protocol-options {
+            max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out;
+            background: #F9FAFB; margin: 0 8px; border-radius: 0 0 8px 8px;
+        }
+        .protocol-options.open { max-height: 100px; margin-bottom: 8px; }
+        .p-item { padding: 10px 12px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; }
+        .p-item:hover { background: #E5E7EB; }
+        .secure-tag { color: #10B981; font-size: 9px; font-weight: 800; text-transform: uppercase; background: #D1FAE5; padding: 2px 6px; border-radius: 4px; }
+
+
+        /* --- 2. SLOW INFINITE PICKER --- */
+        .source-section { margin-top: 0px; }
+        .source-scroll-wrapper {
+            display: flex; align-items: center;
+            overflow: hidden; 
+            padding: 20px 0;
+            position: relative;
+            mask-image: linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%);
+        }
+
+        .source-track { display: flex; gap: 16px; will-change: transform; align-items: center; }
+
+        /* Source Item: WIDER to fit long URLs */
+        .source-item {
+            flex-shrink: 0; width: 320px; /* Increased from 240px to 320px */
+            height: 36px;
+            background: white;
+            border: 1px solid #E5E7EB;
+            border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            padding: 0 16px;
+            
+            transition: all 0.25s ease-out; /* Slightly faster transition */
+            opacity: 0.3; transform: scale(0.9); filter: blur(1px);
+        }
+        
+        .source-name { 
+            font-size: 12px; font-weight: 500; color: var(--text-gray); 
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; 
+            width: 100%; text-align: center;
+        }
+
+        /* Active Center Item */
+        .source-item.active { 
+            opacity: 1; transform: scale(1); filter: blur(0); 
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .source-item.active .source-name { color: var(--primary); font-weight: 600; }
+        
+        /* Neighbor Items */
+        .source-item.neighbor { 
+            opacity: 0.5; transform: scale(0.95); filter: blur(0); 
+        }
+
+
+        /* --- 3. DIVIDER TEXT --- */
+        .section-divider {
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            padding: 0 40px; margin: 4px 0 0;
+            color: #9CA3AF; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .section-divider::before, .section-divider::after {
+            content: ""; flex: 1; height: 1px; background: #E5E7EB;
+        }
+
+
+        /* --- 4. AD PREVIEW --- */
+        .preview-section { margin-top: 0px; }
+        .ad-carousel {
+            display: flex; overflow-x: hidden; /* Hide scrollbar */
+            gap: 16px;
+            padding: 10px 20px 30px;
+            /* Removed scroll-snap for smooth infinite loop */
+        }
+
+        .ad-preview-card {
+            flex-shrink: 0; width: 280px;
+            background: white; border-radius: 12px; overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            position: relative;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .ad-type-tag {
+            position: absolute; top: 10px; left: 10px; z-index: 20;
+            background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(4px);
+            color: white; font-size: 10px; font-weight: 700;
+            padding: 4px 8px; border-radius: 6px;
+            display: flex; align-items: center; gap: 4px;
+        }
+
+        /* Ad Styles */
+        .fb-header { display: flex; align-items: center; padding: 10px; gap: 8px; }
+        .fb-avatar { width: 36px; height: 36px; border-radius: 50%; background: #333; overflow: hidden; } .fb-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .fb-meta .n { font-size: 13px; font-weight: 600; color: #050505; } .fb-meta .s { font-size: 11px; color: #65676B; }
+        .fb-txt { padding: 0 10px 8px; font-size: 13px; color: #050505; }
+        .fb-img { width: 100%; height: 180px; object-fit: cover; background: #eee; }
+        .fb-foot { background: #F0F2F5; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; }
+        .fb-foot .t { font-size: 13px; font-weight: 600; color: #050505; }
+        .fb-btn { background: #E4E6EB; font-weight: 600; padding: 6px 10px; border-radius: 4px; font-size: 12px; border: none; }
+
+        .reels-card { height: 400px; width: 230px; background: black; color: white; }
+        .r-bg { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+        .r-over { position: absolute; bottom: 0; width: 100%; padding: 14px; background: linear-gradient(transparent, rgba(0,0,0,0.9)); }
+        .g-card { padding: 14px; font-family: arial, sans-serif; }
+        .g-head { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #202124; margin-bottom: 4px; }
+        .g-h1 { color: #1a0dab; font-size: 18px; line-height: 1.3; text-decoration: underline; margin-bottom: 4px; }
+        
+        .yt-v { height: 160px; background: #000; position: relative; display: flex; align-items: center; justify-content: center; }
+        .yt-inf { padding: 10px; display: flex; justify-content: space-between; }
+        .yt-btn { background: #0F0F0F; color: white; border-radius: 18px; padding: 5px 12px; font-size: 11px; font-weight: 500; height: fit-content; }
+
+    </style>
+</head>
+<body>
+
+    <div class="mobile-device">
+        <div class="notch"></div>
+        <div class="status-bar">
+            <span>9:41</span>
+            <span>📶 🔋</span>
+        </div>
+
+        <div class="top-bar">
+            <div class="page-title">New Campaign (1/4)</div>
+        </div>
+
+        <div class="content">
+            
+            <!-- 1. INPUT SECTION -->
+            <div class="padded-wrap">
+                <div class="section-header">Which page would you like to promote?</div>
+                <div class="url-container">
+                    <div class="url-tab">URL</div>
+                    <div class="input-card">
+                        <div class="input-area" id="inputArea">
+                            <span class="hidden-protocol" id="visProto">https://</span>
+                            <input type="text" class="main-input" id="urlInput" placeholder="" autocomplete="off">
+                        </div>
+                        <div class="protocol-options" id="protoOps">
+                            <div class="p-item" onclick="setProto('https://')">https:// <span class="secure-tag">Secure</span></div>
+                            <div class="p-item" onclick="setProto('http://')">http://</div>
+                        </div>
+                        <div class="btn-area">
+                            <button class="btn-deep-research btn-breathing" onclick="window.location.href='new_user_step2.html'">
+                                <i class="fas fa-bolt"></i> Deep Research
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. REALISTIC URL SCROLLER (New Data) -->
+            <div class="source-section">
+                <div class="source-scroll-wrapper" id="scrollWrapper">
+                    <div class="source-track" id="sourceTrack"></div>
+                </div>
+            </div>
+
+            <!-- 3. DIVIDER TEXT -->
+            <div class="section-divider">
+                <span>Post-launch ads format</span>
+            </div>
+
+            <!-- 4. AD PREVIEW (Seamless Infinite) -->
+            <div class="preview-section">
+                <div class="ad-carousel" id="adCarousel">
+                    <!-- Ad Cards -->
+                    <div class="ad-preview-card">
+                        <div class="ad-type-tag"><i class="fab fa-facebook"></i> Meta Feed</div>
+                        <div class="fb-header">
+                            <div class="fb-avatar"><img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=60"></div>
+                            <div class="fb-meta"><div class="n">AdsGo.ai</div><div class="s">Sponsored · 🌍</div></div>
+                        </div>
+                        <div class="fb-txt">Stop wasting budget. Let AI handle your ads.</div>
+                        <img src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" class="fb-img">
+                        <div class="fb-foot">
+                            <div><div class="d" style="font-size:10px;color:#666">ADSGO.AI</div><div class="t">Turn $1 into $4 with AI</div></div>
+                            <button class="fb-btn">Learn More</button>
+                        </div>
+                    </div>
+
+                    <div class="ad-preview-card reels-card">
+                        <div class="ad-type-tag"><i class="fab fa-instagram"></i> Reels</div>
+                        <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80" class="r-bg">
+                        <div class="r-over">
+                            <div style="font-size:13px; margin-bottom:8px;">Summer sale is LIVE! 🔥 #sale</div>
+                            <div style="background:#3B82F6;text-align:center;padding:8px;border-radius:4px;font-weight:600">Shop Now</div>
+                        </div>
+                    </div>
+
+                    <div class="ad-preview-card g-card">
+                         <div class="ad-type-tag" style="background:#202124"><i class="fab fa-google"></i> Search</div>
+                        <div class="g-head"><span style="font-weight:700">Ad</span> · adsgo.ai/automation</div>
+                        <div class="g-h1">#1 AI Ad Automation Tool</div>
+                        <div style="font-size:13px;color:#4d5156;line-height:1.5">Launch campaigns in minutes, not days. Optimize budget automatically.</div>
+                    </div>
+
+                    <div class="ad-preview-card">
+                        <div class="ad-type-tag" style="background:#FF0000"><i class="fab fa-youtube"></i> Video</div>
+                        <div class="yt-v"><i class="fas fa-play-circle" style="position:absolute;color:white;font-size:40px"></i></div>
+                        <div class="yt-inf">
+                            <div><div style="font-size:13px;font-weight:500">Scale your brand</div><div style="font-size:11px;color:#606060">AdsGo Official</div></div>
+                            <button class="yt-btn">Sign Up</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        /* Dropdown Logic */
+        const inputArea = document.getElementById('inputArea');
+        const protoOps = document.getElementById('protoOps');
+        const visProto = document.getElementById('visProto');
+        const urlInput = document.getElementById('urlInput');
+
+        // REQ 1: Open Dropdown on click (Included in this logic)
+        inputArea.addEventListener('click', (e) => {
+            if(e.target !== urlInput) protoOps.classList.toggle('open');
+            else protoOps.classList.add('open');
+        });
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.input-card')) protoOps.classList.remove('open');
+        });
+        function setProto(p) {
+            visProto.textContent = p; visProto.classList.add('show');
+            protoOps.classList.remove('open'); urlInput.focus();
+        }
+
+        /* --- TYPEWRITER EFFECT --- */
+        const typeText = "Paste a url that describes your product...";
+        let typeIndex = 0;
+        let isTypeWriterActive = true;
+        let typeWriterTimer;
+
+        function typeWriter() {
+            if (!isTypeWriterActive) return;
+
+            if (typeIndex < typeText.length) {
+                urlInput.setAttribute('placeholder', typeText.substring(0, typeIndex + 1));
+                typeIndex++;
+                typeWriterTimer = setTimeout(typeWriter, 50); 
+            } else {
+                typeWriterTimer = setTimeout(() => {
+                    if (isTypeWriterActive) {
+                        typeIndex = 0;
+                        urlInput.setAttribute('placeholder', '');
+                        typeWriter();
+                    }
+                }, 2000);
+            }
+        }
+        typeWriter();
+
+        urlInput.addEventListener('focus', () => {
+            isTypeWriterActive = false;
+            clearTimeout(typeWriterTimer);
+            urlInput.setAttribute('placeholder', '');
+        });
+
+        // REQ 3 (Input): Smart Paste / Type Detection
+        urlInput.addEventListener('input', () => {
+            const val = urlInput.value;
+            // Detect if user pasted or typed a full protocol
+            const match = val.match(/^(https?:\/\/)/i); // Case insensitive check
+            
+            if (match) {
+                const detectedProto = match[0].toLowerCase();
+                // 1. Automatically select/switch the dropdown protocol
+                setProto(detectedProto);
+                // 2. Remove the protocol from the input box to avoid duplication
+                urlInput.value = val.replace(match[0], '');
+            }
+        });
+
+        urlInput.addEventListener('blur', () => {
+            // REQ 2 (Blur): Auto-complete missing protocol
+            // If field has text but no protocol selected, default to https://
+            if(urlInput.value.trim() !== '' && !visProto.classList.contains('show')) {
+                setProto('https://');
+            }
+
+            if(urlInput.value === '') {
+                isTypeWriterActive = true;
+                typeIndex = 0;
+                typeWriter();
+            }
+        });
+
+
+        /* --- 1. SOURCE PICKER LOGIC (Updated Content & Logic) --- */
+        const sources = [
+            { n: 'https://www.yourwebsite.com' }, 
+            { n: 'https://yourstore.myshopify.com' },
+            { n: 'https://www.amazon.com/dp/product_name' }, 
+            { n: 'https://www.facebook.com/yourbusinesspage' },
+            { n: 'https://www.instagram.com/yourbusinessname' },
+            { n: 'https://www.linkedin.com/company/yourcompanyname' }
+        ];
+        const track = document.getElementById('sourceTrack');
+        
+        function createItems() {
+            for(let k=0; k<4; k++) { 
+                sources.forEach(s => {
+                    const el = document.createElement('div');
+                    el.className = 'source-item';
+                    el.innerHTML = `<div class="source-name">${s.n}</div>`;
+                    track.appendChild(el);
+                });
+            }
+        }
+        createItems();
+
+        let scrollPos = 0;
+        const itemWidth = 320; // WIDER to fit long URLs
+        const gap = 16;
+        const singleSetWidth = (itemWidth + gap) * sources.length;
+        const speed = 0.6; 
+
+        function loop() {
+            scrollPos += speed;
+            if (scrollPos >= singleSetWidth) scrollPos = 0; 
+            track.style.transform = `translateX(${-scrollPos}px)`;
+            highlightCenter();
+            requestAnimationFrame(loop);
+        }
+
+        function highlightCenter() {
+            const centerLine = 375 / 2;
+            const items = document.querySelectorAll('.source-item');
+            
+            items.forEach(item => {
+                const rect = item.getBoundingClientRect();
+                const itemCenter = rect.left + (rect.width / 2);
+                const dist = Math.abs(centerLine - itemCenter);
+
+                // Reset class
+                item.className = 'source-item'; 
+                
+                // Optimized Thresholds for "Immediate Light up"
+                // Since item is 320px wide, we want it active when it dominates the center
+                if (dist < 160) item.classList.add('active'); 
+                else if (dist < 260) item.classList.add('neighbor'); 
+            });
+        }
+        loop();
+
+
+        /* --- 2. SEAMLESS INFINITE AD CAROUSEL (New Logic) --- */
+        const adCarousel = document.getElementById('adCarousel');
+        
+        // 1. Clone children to create the buffer for seamless looping
+        const children = [...adCarousel.children];
+        children.forEach(child => {
+            const clone = child.cloneNode(true);
+            adCarousel.appendChild(clone);
+        });
+
+        // 2. JS-driven linear scroll
+        let adScrollPos = 0;
+        const adSpeed = 0.5; // Steady slow speed
+
+        function adLoop() {
+            adScrollPos += adSpeed;
+            
+            // If we've scrolled past the original content width, reset instantly to 0
+            // Since content is duplicated exacty, 0 looks identical to half-way point.
+            if (adScrollPos >= (adCarousel.scrollWidth / 2)) {
+                adScrollPos = 0;
+            }
+            
+            adCarousel.scrollLeft = adScrollPos;
+            requestAnimationFrame(adLoop);
+        }
+        
+        // Start the infinite seamless loop
+        adLoop();
+
+    </script>
+</body>
+</html>

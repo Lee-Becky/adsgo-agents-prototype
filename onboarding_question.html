@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AdsGo Onboarding</title>
+    <style>
+        :root {
+            --primary: #7C3AED;
+            --primary-light: #F5F3FF;
+            --primary-gradient: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+            --header-bg: #F5F3FF; /* Light purple background for header */
+            --text-dark: #111827;
+            --text-gray: #6B7280;
+            --border: #E5E7EB;
+            --bg-overlay: rgba(0,0,0,0.6);
+            --phone-width: 375px;
+            --phone-height: 812px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; }
+
+        body {
+            background-color: #E5E7EB;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; overflow: hidden;
+        }
+
+        /* --- Mobile Device Frame --- */
+        .mobile-device {
+            width: var(--phone-width); height: var(--phone-height);
+            background: #fff;
+            border-radius: 40px;
+            box-shadow: 0 0 0 12px #1F2937, 0 20px 50px -10px rgba(0,0,0,0.5);
+            position: relative; overflow: hidden; z-index: 1;
+        }
+        .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 30px; background: #1F2937; border-radius: 0 0 16px 16px; z-index: 100; }
+        .status-bar { position: absolute; top: 0; left: 0; width: 100%; height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font-size: 14px; font-weight: 600; color: #000; z-index: 50; padding-top: 10px; }
+
+        .app-bg { width: 100%; height: 100%; background: #F3F4F6; }
+        .bg-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-overlay); z-index: 10; backdrop-filter: blur(2px); }
+
+        /* --- Drawer Modal --- */
+        .modal {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            background: #FFFFFF; border-radius: 24px 24px 0 0;
+            height: 92%; display: flex; flex-direction: column;
+            z-index: 20; box-shadow: 0 -10px 40px rgba(0,0,0,0.1);
+            animation: slideUp 0.4s ease-out;
+            overflow: hidden; /* Ensure rounded corners clip content */
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        /* --- HEADER SECTION (Visual Separation) --- */
+        .modal-header {
+            padding: 40px 24px 32px;
+            text-align: center; /* Centered for better Hero feel */
+            background-color: var(--header-bg); /* Subtle contrast background */
+            position: relative;
+        }
+        
+        /* Brand Icon */
+        .brand-icon {
+            width: 48px; height: 48px;
+            background: var(--primary-gradient);
+            border-radius: 12px;
+            margin: 0 auto 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; color: white;
+            box-shadow: 0 8px 16px rgba(124, 58, 237, 0.2);
+        }
+
+        .modal-title { 
+            font-size: 22px; 
+            font-weight: 800; 
+            color: var(--text-dark); 
+            margin-bottom: 8px; 
+            letter-spacing: -0.5px; 
+        }
+        .modal-desc { 
+            font-size: 13px; 
+            color: var(--text-gray); 
+            line-height: 1.5; 
+            max-width: 280px; 
+            margin: 0 auto;
+        }
+
+        /* Decorative Element (Subtle Curve) */
+        .header-decoration {
+            position: absolute; bottom: -20px; left: 0; width: 100%; height: 20px;
+            background: linear-gradient(to bottom, var(--header-bg), rgba(255,255,255,0));
+            z-index: 10;
+        }
+
+        /* --- BODY SECTION --- */
+        .modal-body {
+            flex: 1; overflow-y: auto; padding: 32px 24px 24px; /* Extra top padding */
+            display: flex; flex-direction: column; gap: 36px;
+            background: #FFFFFF;
+        }
+        .modal-body::-webkit-scrollbar { display: none; }
+
+        /* --- Question Styling --- */
+        .question-group { display: flex; flex-direction: column; gap: 14px; }
+        
+        .q-header {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 2px;
+        }
+
+        /* Breathing Dot */
+        .breathing-dot {
+            width: 6px; height: 6px; /* Slightly smaller for elegance */
+            background-color: var(--primary);
+            border-radius: 50%;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .breathing-dot::after {
+            content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 100%; height: 100%; border-radius: 50%;
+            background-color: var(--primary); opacity: 0.6;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.4); }
+            70% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+
+        .q-label { font-size: 14px; font-weight: 600; color: var(--text-dark); line-height: 1.4; }
+        
+        /* --- Option Cards --- */
+        .option-card {
+            position: relative; display: flex; align-items: flex-start; gap: 12px;
+            padding: 14px 16px;
+            border: 1px solid var(--border); border-radius: 12px;
+            background: #FFFFFF; cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .radio-circle {
+            width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #D1D5DB;
+            flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 2px;
+        }
+        .radio-inner { width: 8px; height: 8px; border-radius: 50%; background: white; transform: scale(0); transition: transform 0.2s; }
+
+        .option-text { font-size: 13px; font-weight: 400; color: #4B5563; line-height: 1.5; }
+
+        .option-card.selected { border-color: var(--primary); background-color: var(--primary-light); }
+        .option-card.selected .radio-circle { border-color: var(--primary); background-color: var(--primary); }
+        .option-card.selected .radio-inner { transform: scale(1); }
+        .option-card.selected .option-text { color: var(--primary); font-weight: 600; }
+
+        /* --- Footer --- */
+        .modal-footer {
+            padding: 16px 24px 34px; background: white; border-top: 1px solid #F3F4F6;
+        }
+        .btn-start {
+            width: 100%; height: 50px; background: var(--primary-gradient);
+            color: white; border: none; border-radius: 12px;
+            font-size: 15px; font-weight: 600;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3); cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .btn-start:active { transform: scale(0.98); }
+
+    </style>
+</head>
+<body>
+
+    <div class="mobile-device">
+        <div class="notch"></div>
+        <div class="status-bar">
+            <span>9:41</span>
+            <span>📶 🔋</span>
+        </div>
+
+        <div class="app-bg"></div>
+        <div class="bg-overlay"></div>
+
+        <div class="modal">
+            
+            <!-- Enhanced Header -->
+            <div class="modal-header">
+                <div class="brand-icon">🚀</div>
+                <div class="modal-title">Welcome to AdsGo</div>
+                <div class="modal-desc">Tell us a bit about your business so we can tailor the perfect strategy for you.</div>
+            </div>
+
+            <div class="modal-body">
+                
+                <!-- Q1 -->
+                <div class="question-group">
+                    <div class="q-header">
+                        <div class="breathing-dot"></div>
+                        <div class="q-label">Are you currently running ads?</div>
+                    </div>
+                    
+                    <div class="option-card" onclick="selectOption(this)">
+                        <div class="radio-circle"><div class="radio-inner"></div></div>
+                        <div class="option-text">Not yet — I want to try</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this)">
+                        <div class="radio-circle"><div class="radio-inner"></div></div>
+                        <div class="option-text">Tried a few times — results weren’t great</div>
+                    </div>
+                    <div class="option-card selected" onclick="selectOption(this)">
+                        <div class="radio-circle"><div class="radio-inner"></div></div>
+                        <div class="option-text">Yes, I'm running ads and want to optimize them</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this)">
+                        <div class="radio-circle"><div class="radio-inner"></div></div>
+                        <div class="option-text">Running ads long-term — want to break through</div>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="question-group">
+                    <div class="q-header">
+                        <div class="breathing-dot"></div>
+                        <div class="q-label">Which industry does your business belong to?</div>
+                    </div>
+                    
+                    <div class="option-card selected" onclick="selectOption(this)">
+                        <div class="radio-circle"><div class="radio-inner"></div></div>
+                        <div class="option-text">Online Shopping</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this)">
+                        <div class="radio-circle"><div class="radio-inner"></div></div>
+                        <div class="option-text">Local Store & Services</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this)">
+                        <div class="radio-circle"><div class="radio-inner"></div></div>
+                        <div class="option-text">Solutions & Online Services</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this)">
+                        <div class="radio-circle"><div class="radio-inner"></div></div>
+                        <div class="option-text">App</div>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="question-group">
+                    <div class="q-header">
+                        <div class="breathing-dot"></div>
+                        <div class="q-label">What should AdsGo help you with first?</div>
+                    </div>
+                    
+                    <div class="option-card" onclick="selectOption(this)">
+                        <div class="radio-circle"><div class="radio-inner"></div></div>
+                        <div class="option-text">Create & launch my first ad campaign</div>
+                    </div>
+                    <div class="option-card selected" onclick="selectOption(this)">
+                        <div class="radio-circle"><div class="radio-inner"></div></div>
+                        <div class="option-text">Identify core issues & optimize performance</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this)">
+                        <div class="radio-circle"><div class="radio-inner"></div></div>
+                        <div class="option-text">Build the best advertising strategy</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this)">
+                        <div class="radio-circle"><div class="radio-inner"></div></div>
+                        <div class="option-text">Generate multiple ad creatives</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-start">Start to grow</button>
+            </div>
+
+        </div>
+        <div class="home-indicator"></div>
+    </div>
+
+    <script>
+        function selectOption(element) {
+            const parent = element.closest('.question-group');
+            const siblings = parent.querySelectorAll('.option-card');
+            siblings.forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+        }
+
+        document.querySelector('.btn-start').addEventListener('click', function() {
+            // 1. Get Industry (Q2) for Data Passing
+            const q2Group = document.querySelectorAll('.question-group')[1];
+            const selectedIndustryOption = q2Group.querySelector('.option-card.selected');
+            let industryParam = '';
+            
+            if (selectedIndustryOption) {
+                const industryText = selectedIndustryOption.querySelector('.option-text').innerText.trim();
+                industryParam = encodeURIComponent(industryText);
+            }
+
+            // 2. Get Goal (Q3) for Routing
+            const q3Group = document.querySelectorAll('.question-group')[2]; 
+            const selectedOption = q3Group.querySelector('.option-card.selected');
+            
+            if (!selectedOption) {
+                alert('Please select an option for the last question.');
+                return;
+            }
+
+            const text = selectedOption.querySelector('.option-text').innerText.toLowerCase();
+            let targetUrl = '';
+
+            // Logic mapping based on user requirements
+            // 1. Create & launch... -> new_user_step0
+            // 3. Build best strategy... -> new_user_step0
+            if (text.includes('create') || text.includes('strategy')) {
+                targetUrl = 'new_user_step0.html';
+            } 
+            // 2. Identify core issues... -> old_user_step0
+            // 4. Generate multiple ad creatives... -> old_user_step0
+            else if (text.includes('issue') || text.includes('generate')) {
+                targetUrl = 'old_user_step0.html';
+            }
+            else {
+                // Default fallback
+                targetUrl = 'new_user_step0.html';
+            }
+
+            // Append param
+            if(industryParam) {
+                targetUrl += `?industry=${industryParam}`;
+            }
+            
+            window.location.href = targetUrl;
+        });
+    </script>
+
+</body>
+</html>

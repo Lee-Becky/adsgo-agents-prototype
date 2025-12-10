@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AdsGo Diagnosis Page</title>
+    <style>
+        :root {
+            --primary: #7C3AED;
+            --primary-light: #F3E8FF;
+            --text-main: #111827;
+            --text-sub: #6B7280;
+            --bg-body: #F3F4F6;
+            --surface: #ffffff;
+            --header-height: 56px;
+            
+            --phone-width: 375px;
+            --phone-height: 812px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Roboto', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background: #E5E7EB; 
+            height: 100vh; 
+            width: 100vw;
+            overflow: hidden; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+        }
+
+        .mobile-device {
+            width: var(--phone-width); height: var(--phone-height);
+            background: var(--bg-body);
+            border-radius: 40px;
+            box-shadow: 0 0 0 12px #1F2937, 0 20px 50px -10px rgba(0,0,0,0.5);
+            position: relative; overflow: hidden; z-index: 1;
+            display: flex; flex-direction: column;
+        }
+        .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 30px; background: #1F2937; border-radius: 0 0 16px 16px; z-index: 100; }
+        .status-bar { position: absolute; top: 0; left: 0; width: 100%; height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font-size: 14px; font-weight: 600; color: #000; z-index: 50; padding-top: 10px; background: rgba(255,255,255,0.9); backdrop-filter: blur(5px); }
+        .home-indicator { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: #000; border-radius: 100px; z-index: 200; opacity: 0.2;}
+
+        /* 1. 顶部导航栏 */
+        .page-header {
+            height: var(--header-height);
+            background: var(--surface);
+            display: flex; align-items: center; justify-content: center;
+            border-bottom: 1px solid #E5E7EB;
+            position: absolute; top: 44px; left: 0; right: 0; z-index: 40;
+        }
+        .nav-title { font-size: 17px; font-weight: 600; color: var(--text-main); }
+        .nav-back { position: absolute; left: 16px; color: var(--text-main); display: flex; align-items: center; }
+
+        /* 2. 主要滚动区域 */
+        .main-scroll-area {
+            flex: 1; 
+            overflow-y: auto; 
+            -webkit-overflow-scrolling: touch;
+            margin-top: 100px; /* 44 + 56 */
+            margin-bottom: 140px; /* Footer space */
+            padding: 20px;
+        }
+        .main-scroll-area::-webkit-scrollbar { display: none; }
+
+        /* Content Header */
+        .content-header { text-align: center; margin-bottom: 24px; margin-top: 10px; }
+        .icon-wrapper {
+            width: 56px; height: 56px; background: #ECFDF5; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.1);
+        }
+        .page-main-title { font-size: 22px; font-weight: 800; color: var(--text-main); margin-bottom: 8px; }
+        .page-desc { font-size: 15px; color: var(--text-sub); line-height: 1.5; }
+        .highlight-red { color: #EF4444; font-weight: 700; }
+
+        /* Good News Card */
+        .good-news-card {
+            background: linear-gradient(145deg, #1F2937, #111827);
+            border-radius: 16px; padding: 24px 20px; color: white;
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.15);
+            margin-bottom: 28px; position: relative; overflow: hidden;
+        }
+        .gn-title { font-size: 16px; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+        
+        .metrics-grid { display: flex; justify-content: space-between; gap: 10px; }
+        .metric-item {
+            flex: 1; background: rgba(255,255,255,0.06); border-radius: 12px;
+            padding: 14px 4px; text-align: center; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .m-key { 
+            font-size: 10px; color: #9CA3AF; text-transform: uppercase; font-family: monospace; margin-bottom: 8px; 
+        }
+        .comparison-box { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .val-old { font-size: 11px; color: #6B7280; text-decoration: line-through; opacity: 0.8; }
+        .val-new { font-size: 16px; font-weight: 700; color: #34D399; letter-spacing: -0.5px; }
+
+        /* Issues Section */
+        .section-label {
+            font-size: 13px; font-weight: 700; color: var(--text-sub); 
+            text-transform: uppercase; margin-bottom: 14px; letter-spacing: 1px; display: block;
+        }
+
+        /* Issue Cards */
+        .issue-card-full {
+            background: var(--surface); border: 1px solid #E5E7EB; border-radius: 16px;
+            padding: 20px; margin-bottom: 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+        .card-icon { font-size: 24px; width: 32px; text-align: center; }
+        .card-title { font-size: 17px; font-weight: 700; color: var(--text-main); }
+        
+        .label-badge { 
+            display: inline-block; padding: 3px 8px; background: #FEF2F2; color: #991B1B; 
+            border-radius: 6px; font-size: 11px; font-weight: 700; margin-bottom: 8px; border: 1px solid #FEE2E2;
+        }
+        .text-body { font-size: 15px; color: var(--text-main); line-height: 1.6; margin-bottom: 16px; }
+        
+        .suggestion-box {
+            background: #F5F3FF; border-radius: 12px; padding: 14px;
+            margin-bottom: 20px; border-left: 4px solid var(--primary);
+        }
+        .sugg-label { font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 4px; text-transform: uppercase; }
+        .sugg-text { font-size: 14px; color: #4C1D95; line-height: 1.5; }
+
+        .btn-fix-card {
+            width: 100%; padding: 14px; background: var(--text-main); color: white;
+            border-radius: 12px; font-weight: 600; font-size: 14px; border: none;
+            display: flex; justify-content: center; align-items: center; gap: 6px;
+            cursor: pointer;
+        }
+
+        /* See More Button */
+        .btn-see-more {
+            width: 100%; padding: 16px; text-align: center;
+            background: white; border: 1px solid #E5E7EB; border-radius: 16px;
+            color: var(--text-sub); font-size: 14px; font-weight: 600;
+            cursor: pointer; margin-top: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .hidden-issues { display: none; opacity: 0; }
+        .hidden-issues.visible { display: block; opacity: 1; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 3. 吸底 Footer */
+        .sticky-footer {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            /* 这里的 padding 和 gap 决定了 footer 的实际高度 */
+            padding: 12px 20px 34px; 
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(0,0,0,0.08);
+            display: flex; gap: 12px; 
+            flex-direction: column;
+            z-index: 50;
+        }
+
+        .btn-primary {
+            width: 100%; height: 50px; background: var(--primary); color: white;
+            border-radius: 12px; font-size: 16px; font-weight: 700; border: none;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+        .btn-secondary {
+            width: 100%; height: 40px; background: transparent; color: var(--text-sub);
+            font-size: 14px; font-weight: 600; border: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="mobile-device">
+        <div class="notch"></div>
+        <div class="status-bar">
+            <span>9:41</span>
+            <span>📶 🔋</span>
+        </div>
+
+    <!-- 1. Top Navigation Bar -->
+    <nav class="page-header">
+        <div class="nav-back" onclick="window.location.href='onboarding_question.html'">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </div>
+        <div class="nav-title">Diagnose</div>
+    </nav>
+
+        <!-- 2. Main Scrollable Content -->
+        <main class="main-scroll-area" id="scrollContainer">
+            
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="icon-wrapper">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+                <div class="page-main-title">Diagnosis Complete</div>
+                <div class="page-desc">AdsGo found <span class="highlight-red">3 critical issues</span> that<br>are limiting your growth.</div>
+            </div>
+
+            <!-- Good News Card -->
+            <div class="good-news-card">
+                <div class="gn-title">
+                    <span>✨ The Good News</span>
+                </div>
+                <div class="metrics-grid" id="goodNewsGrid"></div>
+            </div>
+
+            <!-- Issues Section -->
+            <div class="issues-section">
+                <span class="section-label">Critical Issues Found</span>
+                
+                <!-- Main Issue (Default Visible) -->
+                <div id="mainIssue"></div>
+
+                <!-- See More Button -->
+                <div class="btn-see-more" id="seeMoreBtn" onclick="showAllIssues()">
+                    View 2 more issues &darr;
+                </div>
+
+                <!-- Hidden Issues -->
+                <div class="hidden-issues" id="hiddenIssues"></div>
+            </div>
+        </main>
+
+        <!-- 3. Sticky Footer -->
+        <footer class="sticky-footer">
+            <button class="btn-primary" onclick="window.location.href='new_user_step0.html'">Create new campaign</button>
+            <button class="btn-secondary">Book demo</button>
+        </footer>
+
+        <div class="home-indicator"></div>
+    </div>
+
+    <script>
+        const data = {
+            "Cost_efficiency": {
+                "problem": "High CPM ($17.1) and CPC ($0.62) suggest inefficient budget pacing or audience saturation.",
+                "suggestion": "Test bid caps, shift to cost cap bidding, and reallocate budget to better-performing segments."
+            },
+            "Audience": {
+                "problem": "Low free trial conversion rate (0.4% of impressions) indicates mismatched targeting.",
+                "suggestion": "Refine lookalikes, exclude low-intent segments, and layer interest/behavior filters."
+            },
+            "Creative": {
+                "problem": "CTR (2.78%) below industry benchmarks signals weak creative resonance.",
+                "suggestion": "A/B test hooks, UGC formats, and benefit-driven CTAs; refresh creatives biweekly."
+            },
+            "Good_news": {
+                "CPM": "$17.10—>$12.5-14.5",
+                "CTR": "2.78%—>3.5-4.0%",
+                "CVR_freeTrail": "0.4%—>0.6-0.8%"
+            }
+        };
+
+        const icons = { 'Cost_efficiency': '💰', 'Audience': '👥', 'Creative': '🎨' };
+        const titles = { 'Cost_efficiency': 'Cost Efficiency', 'Audience': 'Audience Targeting', 'Creative': 'Creative Fatigue' };
+
+        // 1. Render Good News
+        const gnGrid = document.getElementById('goodNewsGrid');
+        Object.keys(data.Good_news).forEach(key => {
+            const [oldVal, newVal] = data.Good_news[key].split('—>');
+            gnGrid.innerHTML += `
+                <div class="metric-item">
+                    <div class="m-key">${key}</div>
+                    <div class="comparison-box">
+                        <span class="val-old">${oldVal} →</span>
+                        <span class="val-new">${newVal}</span>
+                    </div>
+                </div>
+            `;
+        });
+
+        // Helper: Generate Card HTML
+        function createCardHTML(key) {
+            const item = data[key];
+            return `
+                <div class="issue-card-full">
+                    <div class="card-header">
+                        <div class="card-icon">${icons[key]}</div>
+                        <div class="card-title">${titles[key]}</div>
+                    </div>
+                    <div style="margin-bottom:14px">
+                        <span class="label-badge">PROBLEM</span>
+                        <div class="text-body">${item.problem}</div>
+                    </div>
+                    <div class="suggestion-box">
+                        <div class="sugg-label">💡 Suggestion</div>
+                        <div class="sugg-text">${item.suggestion}</div>
+                    </div>
+                    <button class="btn-fix-card" onclick="alert('Fixing ${key}...')">
+                        Fix this issue
+                    </button>
+                </div>
+            `;
+        }
+
+        // 2. Render Issues
+        document.getElementById('mainIssue').innerHTML = createCardHTML('Cost_efficiency');
+
+        const hiddenDiv = document.getElementById('hiddenIssues');
+        ['Audience', 'Creative'].forEach(key => {
+            hiddenDiv.innerHTML += createCardHTML(key);
+        });
+
+        // 3. Interaction
+        function showAllIssues() {
+            const btn = document.getElementById('seeMoreBtn');
+            const hiddenArea = document.getElementById('hiddenIssues');
+
+            btn.style.display = 'none';
+            hiddenArea.classList.add('visible');
+
+            // 简单的滚动提示，不需要滚太远，只需确保新内容可见
+            // 这里稍微延时，让 DOM 渲染完成
+            setTimeout(() => {
+                // 尝试只滚动到新内容的开始部分，避免一下子跳太远
+                hiddenArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+    </script>
+</body>
+</html>

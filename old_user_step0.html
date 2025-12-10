@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AdsGo Diagnosis Flow V2</title>
+    <style>
+        :root {
+            --primary: #7C3AED;
+            --primary-light: #DDD6FE;
+            --meta-blue: #1877F2;
+            --text-main: #1F2937;
+            --text-sub: #6B7280;
+            --bg-overlay: rgba(0, 0, 0, 0.6);
+            --phone-width: 375px;
+            --phone-height: 812px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Roboto', sans-serif; }
+        body { 
+            background: #E5E7EB; 
+            min-height: 100vh; 
+            display: flex; align-items: center; justify-content: center; 
+            overflow: hidden;
+        }
+
+        .mobile-device {
+            width: var(--phone-width); height: var(--phone-height);
+            background: #f3f4f6; /* App background */
+            border-radius: 40px;
+            box-shadow: 0 0 0 12px #1F2937, 0 20px 50px -10px rgba(0,0,0,0.5);
+            position: relative; overflow: hidden; z-index: 1;
+            display: flex; flex-direction: column;
+        }
+        .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 30px; background: #1F2937; border-radius: 0 0 16px 16px; z-index: 100; }
+        .status-bar { position: absolute; top: 0; left: 0; width: 100%; height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font-size: 14px; font-weight: 600; color: #000; z-index: 50; padding-top: 10px; }
+        .home-indicator { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: #000; border-radius: 100px; z-index: 200; opacity: 0.2; }
+
+        .demo-trigger {
+            padding: 12px 24px; background: var(--text-main); color: white;
+            border-radius: 8px; font-weight: 600; border: none; cursor: pointer;
+            margin: auto; display: none; /* Hide trigger, auto open */
+        }
+
+        /* ============================
+           DRAWER & MASK
+           ============================ */
+        .overlay-mask {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-overlay); z-index: 998;
+            opacity: 0; visibility: hidden; transition: opacity 0.3s ease;
+            backdrop-filter: blur(2px);
+        }
+        .overlay-mask.active { opacity: 1; visibility: visible; }
+
+        .drawer-sheet {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            background: #fff; border-radius: 24px 24px 0 0;
+            padding: 24px 24px 40px; z-index: 999;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+        }
+        .drawer-sheet.active { transform: translateY(0); }
+
+        .drawer-handle {
+            width: 40px; height: 4px; background: #E5E7EB;
+            border-radius: 2px; margin: 0 auto 20px;
+        }
+
+        .d-title { font-size: 20px; font-weight: 800; color: var(--text-main); margin-bottom: 8px; line-height: 1.3; transition: all 0.3s; }
+        .d-desc { font-size: 13px; color: var(--text-sub); line-height: 1.5; margin-bottom: 24px; transition: all 0.3s; }
+
+        /* --- 隐藏辅助类 --- */
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.4s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- STEP 1: CONNECT --- */
+        .btn-meta {
+            width: 100%; height: 50px; background: var(--meta-blue); color: white;
+            border: none; border-radius: 12px; font-size: 15px; font-weight: 600;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            margin-bottom: 16px;
+        }
+        .link-box { text-align: center; font-size: 12px; color: #9CA3AF; }
+        .link-action { color: var(--primary); text-decoration: none; font-weight: 600; margin-left: 4px; }
+
+        /* --- STEP 2: PULLING DATA (Radar Effect) --- */
+        .step-loading-1 {
+            display: flex; flex-direction: column; align-items: center; padding: 30px 0;
+        }
+        .radar-spinner {
+            width: 48px; height: 48px; background: var(--primary);
+            border-radius: 50%; position: relative;
+            margin-bottom: 16px;
+            animation: pulse 1.5s infinite ease-out;
+        }
+        .radar-spinner::after {
+            content: ''; position: absolute; inset: -8px;
+            border: 2px solid var(--primary); border-radius: 50%;
+            opacity: 0.5; animation: ripple 1.5s infinite ease-out;
+        }
+        @keyframes pulse { 0% { transform: scale(0.8); } 50% { transform: scale(1); } 100% { transform: scale(0.8); } }
+        @keyframes ripple { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.8); opacity: 0; } }
+        
+        .loading-txt { font-size: 14px; font-weight: 600; color: var(--text-main); }
+
+        /* --- STEP 3: SELECT --- */
+        .step-select { width: 100%; }
+        .custom-select-wrapper { position: relative; margin-bottom: 20px; }
+        .custom-select {
+            width: 100%; height: 50px; padding: 0 16px; font-size: 15px;
+            border: 1px solid #E5E7EB; border-radius: 12px; background: #fff;
+            appearance: none; outline: none; color: var(--text-main);
+        }
+        .btn-start {
+            width: 100%; height: 50px; background: linear-gradient(135deg, #8B5CF6, #6366F1);
+            color: white; border: none; border-radius: 12px; font-size: 15px; font-weight: 700;
+            opacity: 0.5; pointer-events: none; transition: all 0.3s;
+        }
+        .btn-start.ready { opacity: 1; pointer-events: auto; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25); }
+
+        /* --- STEP 4: DIAGNOSIS (Progress Ring) --- */
+        .step-diagnosis {
+            display: flex; flex-direction: column; align-items: center; padding: 10px 0 20px;
+        }
+        
+        /* SVG Circular Progress */
+        .progress-container {
+            position: relative; width: 100px; height: 100px; margin-bottom: 20px;
+        }
+        .progress-ring__circle {
+            transition: stroke-dashoffset 1s linear;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        .timer-text {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px; font-weight: 800; color: var(--primary);
+        }
+        .timer-label {
+            font-size: 10px; color: #9CA3AF; display: block; text-align: center; margin-top: -4px;
+        }
+
+        .diag-status {
+            font-size: 15px; font-weight: 600; color: var(--text-main); margin-bottom: 4px;
+        }
+        .diag-sub {
+            font-size: 12px; color: var(--text-sub);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="mobile-device">
+        <div class="notch"></div>
+        <div class="status-bar">
+            <span>9:41</span>
+            <span>📶 🔋</span>
+        </div>
+
+        <button class="demo-trigger" onclick="openDrawer()">Start Demo Flow</button>
+
+        <div class="overlay-mask" id="mask" onclick="closeDrawer()"></div>
+
+        <div class="drawer-sheet" id="drawer">
+            <div class="drawer-handle"></div>
+            
+            <!-- 头部文案区域 (会动态改变) -->
+            <div id="header-area">
+                <div class="d-title" id="mainTitle">Let AdsGo diagnose<br>your current ads</div>
+                <div class="d-desc" id="subDesc">Authorize AdsGo to analyze your historical data. We only read data, we never change anything without permission.</div>
+            </div>
+
+            <!-- STEP 1: Connect -->
+            <div id="step1">
+                <button class="btn-meta" onclick="startDataPull()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                    Connect Meta Ads
+                </button>
+                <div class="link-box">
+                    No meta ads? <a href="new_user_step0.html" class="link-action">Give me a new proposal.</a>
+                </div>
+            </div>
+
+            <!-- STEP 2: Pulling Data (Radar) -->
+            <div id="step2" class="step-loading-1 hidden fade-in">
+                <div class="radar-spinner"></div>
+                <div class="loading-txt">Pulling ad accounts...(15s)</div>
+            </div>
+
+            <!-- STEP 3: Select Account -->
+            <div id="step3" class="step-select hidden fade-in">
+                <div class="custom-select-wrapper">
+                    <select class="custom-select" id="accountSelect" onchange="enableStart()">
+                        <option value="" disabled selected>Select Ad Account...</option>
+                        <option value="acc_1">Urban Trends Official (ID: 883920)</option>
+                        <option value="acc_2">Urban Trends Backup (ID: 112933)</option>
+                    </select>
+                </div>
+                <button class="btn-start" id="startBtn" onclick="startDiagnosis()">Start Diagnosis</button>
+            </div>
+
+            <!-- STEP 4: Diagnosing (Progress Ring) -->
+            <div id="step4" class="step-diagnosis hidden fade-in">
+                <!-- SVG Ring -->
+                <div class="progress-container">
+                    <svg class="progress-ring" width="100" height="100">
+                        <circle stroke="#F3F4F6" stroke-width="8" fill="transparent" r="40" cx="50" cy="50" />
+                        <circle id="progCircle" class="progress-ring__circle" stroke="#7C3AED" stroke-width="8" stroke-linecap="round" fill="transparent" r="40" cx="50" cy="50" />
+                    </svg>
+                    <div class="timer-text">
+                        <span id="timerVal">15</span>
+                        <span class="timer-label">sec</span>
+                    </div>
+                </div>
+                <div class="diag-status">Diagnosing potential problems...</div>
+                <div class="diag-sub">Analyzing CTR, CPM, and Creative Quality</div>
+            </div>
+
+        </div>
+
+        <div class="home-indicator"></div>
+    </div>
+
+    <script>
+        // UI Elements
+        const els = {
+            mask: document.getElementById('mask'),
+            drawer: document.getElementById('drawer'),
+            header: document.getElementById('header-area'),
+            steps: [
+                document.getElementById('step1'),
+                document.getElementById('step2'),
+                document.getElementById('step3'),
+                document.getElementById('step4')
+            ],
+            startBtn: document.getElementById('startBtn'),
+            progCircle: document.getElementById('progCircle'),
+            timerVal: document.getElementById('timerVal')
+        };
+
+        // SVG Setup
+        const radius = 40;
+        const circumference = 2 * Math.PI * radius;
+        els.progCircle.style.strokeDasharray = `${circumference} ${circumference}`;
+        els.progCircle.style.strokeDashoffset = circumference;
+
+        function setProgress(percent) {
+            const offset = circumference - (percent / 100) * circumference;
+            els.progCircle.style.strokeDashoffset = offset;
+        }
+
+        // Logic
+        function openDrawer() {
+            els.mask.classList.add('active');
+            els.drawer.classList.add('active');
+            resetFlow();
+        }
+
+        function closeDrawer() {
+            els.mask.classList.remove('active');
+            els.drawer.classList.remove('active');
+        }
+
+        function resetFlow() {
+            switchStep(0);
+            els.header.style.display = 'block';
+            document.getElementById('mainTitle').innerHTML = 'Let AdsGo diagnose<br>your current ads';
+            document.getElementById('subDesc').style.display = 'block';
+            document.getElementById('accountSelect').value = "";
+            els.startBtn.classList.remove('ready');
+            // Reset SVG
+            setProgress(0);
+        }
+
+        function switchStep(index) {
+            els.steps.forEach((el, i) => {
+                if (i === index) {
+                    el.classList.remove('hidden');
+                    el.classList.add('fade-in');
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('fade-in');
+                }
+            });
+        }
+
+        // --- Flow Actions ---
+
+        // 1. Click Connect
+        function startDataPull() {
+            switchStep(1); // Show Radar
+            
+            // Simulate 3s pulling time (Shortened for demo)
+            setTimeout(() => {
+                switchStep(2); // Show Select
+            }, 3000);
+        }
+
+        // 2. Enable Button on Select
+        window.enableStart = () => {
+            if(document.getElementById('accountSelect').value) {
+                els.startBtn.classList.add('ready');
+            }
+        }
+
+        // 3. Click Start Diagnosis
+        function startDiagnosis() {
+            // Hide standard header elements to focus on the loader
+            document.getElementById('mainTitle').innerHTML = 'Deep Analysis'; // Simplified title
+            document.getElementById('mainTitle').style.textAlign = 'center';
+            document.getElementById('subDesc').style.display = 'none';
+
+            switchStep(3); // Show Progress Ring
+            runCountdown(15);
+        }
+
+        // 4. Countdown Logic
+        function runCountdown(seconds) {
+            let timeLeft = seconds;
+            const totalTime = seconds;
+            
+            els.timerVal.innerText = timeLeft;
+            setProgress(0);
+
+            // Slight delay to allow UI to paint
+            setTimeout(() => {
+                setProgress(100); // Start SVG animation (CSS handles the smooth 15s transition if we match duration)
+                // However, we used 1s linear in CSS. Let's override for this long duration:
+                els.progCircle.style.transition = `stroke-dashoffset ${totalTime}s linear`;
+                els.progCircle.style.strokeDashoffset = '0';
+            }, 100);
+
+            const timer = setInterval(() => {
+                timeLeft--;
+                els.timerVal.innerText = timeLeft;
+                
+                if(timeLeft <= 0) {
+                    clearInterval(timer);
+                    finishDiagnosis();
+                }
+            }, 1000);
+        }
+
+        function finishDiagnosis() {
+            setTimeout(() => {
+                // alert("Diagnosis Complete! Redirecting to report...");
+                window.location.href = 'old_user_step1.html';
+                closeDrawer();
+            }, 500);
+        }
+
+        // Auto open on load
+        window.onload = function() {
+            setTimeout(openDrawer, 100);
+        }
+    </script>
+</body>
+</html>
